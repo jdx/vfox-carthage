@@ -42,8 +42,8 @@ os.execute = function(command)
 end
 
 local function install(prepare)
-    sh("rm -rf root payload && mkdir root payload && touch root/Carthage.pkg")
-    sh("cd payload && " .. prepare .. " && find . | cpio -o 2>/dev/null | gzip > ../Payload")
+    sh("rm -rf root tree && mkdir root tree && touch root/Carthage.pkg")
+    sh("cd tree && " .. prepare .. " && find . | cpio -o 2>/dev/null | gzip > ../Payload")
     return pcall(PLUGIN.PostInstall, PLUGIN, { rootPath = tmp .. "/root" })
 end
 
@@ -54,10 +54,10 @@ assert(install("mkdir -p usr/local/bin && touch usr/local/bin/carthage"))
 sh("test -x root/bin/carthage")
 
 for _, payload in ipairs({
-    "ln -s ../../outside usr",
-    "mkdir usr && ln -s ../../../outside usr/local",
-    "mkdir -p usr/local && ln -s ../../../../outside usr/local/bin",
-    "mkdir -p usr/local/bin && ln -s ../../../../../outside/carthage usr/local/bin/carthage",
+    "ln -s ../../../outside usr",
+    "mkdir usr && ln -s ../../../../outside usr/local",
+    "mkdir -p usr/local && ln -s ../../../../../outside usr/local/bin",
+    "mkdir -p usr/local/bin && ln -s ../../../../../../outside/carthage usr/local/bin/carthage",
 }) do
     assert(not install(payload), "accepted: " .. payload)
 end
